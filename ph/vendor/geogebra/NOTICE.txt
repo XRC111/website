@@ -1,0 +1,7 @@
+GeoGebra 5.4.936.0 (web3d build), copied unmodified from https://www.geogebra.org/apps/
+Copyright (c) GeoGebra GmbH.
+
+These files are distributed under the GeoGebra Non-Commercial License:
+https://www.geogebra.org/license
+Non-commercial use only. Commercial use requires a separate licence agreement
+with GeoGebra GmbH.

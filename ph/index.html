@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>带电粒子磁场实验室</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- ============ Top bar ============ -->
+  <header class="mi-topbar">
+    <div class="mi-topbar__left">
+      <div class="mi-brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="21" height="21">
+          <path d="M3.5 17.5c2.4-7.2 5.4-10.8 8.5-10.8 3.7 0 5.6 4.4 8.5 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="12" cy="8.2" r="2" fill="currentColor"/>
+          <path d="M12 8.2V3.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="mi-topbar__title">
+        <span class="mi-topbar__name">带电粒子磁场实验室</span>
+        <span class="mi-topbar__sub">Charged Particle Field Lab</span>
+      </div>
+    </div>
+    <div class="mi-topbar__right">
+      <button id="btn-geogebra" class="mi-button mi-button--icon" type="button" aria-pressed="false" title="打开 GeoGebra 图形计算器">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <path d="M4 18c3-9 6-9 9 0s6 9 7-3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M4 6h16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" opacity="0.45"/>
+        </svg>
+        <span class="btn-label">GeoGebra</span>
+      </button>
+      <span class="topbar-divider" aria-hidden="true"></span>
+      <button id="btn-toggle-right" class="mi-button mi-button--icon" type="button" aria-expanded="true" aria-controls="right-panel" title="折叠右侧信息栏">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M14 4v16" fill="none" stroke="currentColor" stroke-width="1.8"/>
+          <path d="M11 9l-3 3 3 3" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="btn-label">信息</span>
+      </button>
+      <button id="btn-reset" class="mi-button mi-button--text topbar-reset" type="button">重置</button>
+      <button class="mi-button mi-button--icon" type="button" data-theme-toggle aria-label="切换主题" title="切换主题">
+        <svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true">
+          <path d="M12 3a9 9 0 1 0 9 9c0-.4-.03-.8-.09-1.2A7 7 0 0 1 12 3z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+        </svg>
+        <span class="theme-toggle-label">深色</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ============ Main layout ============ -->
+  <main class="layout">
+
+    <!-- ---------- Left control panel ---------- -->
+    <aside class="panel panel--left" id="left-panel" aria-label="实验参数" data-panel-tabs>
+      <div class="panel-nav">
+        <div class="panel-nav__tabs" role="tablist" aria-label="参数分类">
+          <button class="panel-tab is-active" id="tab-particles" type="button" role="tab"
+                  data-tab="particles" aria-controls="pane-particles" aria-selected="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <circle cx="11" cy="13" r="2.6" fill="none" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M12.5 10.8L19 6M5 19c2.4-3.8 4.7-5.5 8-6.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>粒子实验</span>
+          </button>
+          <button class="panel-tab" id="tab-fields" type="button" role="tab"
+                  data-tab="fields" aria-controls="pane-fields" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M4 18c3-9 6-9 9 0s5 6 7-2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M4 6h16M4 12h16" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" opacity="0.4"/>
+            </svg>
+            <span>场与几何</span>
+          </button>
+          <button class="panel-tab" id="tab-view" type="button" role="tab"
+                  data-tab="view" aria-controls="pane-view" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <rect x="3.5" y="4" width="17" height="16" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3.5 10h17M10 10v10" fill="none" stroke="currentColor" stroke-width="1.3" opacity="0.75"/>
+            </svg>
+            <span>视图</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-scroll">
+
+        <!-- ========== Tab: particles ========== -->
+        <section class="panel-pane is-active" id="pane-particles" role="tabpanel" aria-labelledby="tab-particles" tabindex="0">
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>发射器</h2>
+              <span class="mi-card__meta" id="emitter-count">1 个</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-field">
+                <div class="mi-field-head">
+                  <label class="mi-label">发射点</label>
+                  <span class="mi-inline-hint">右键画布可移动</span>
+                </div>
+                <div class="mi-emitter-list" id="emitter-list"></div>
+                <div class="mi-emitter-coord">
+                  <label><span>X</span><input class="mi-input" id="emitter-x" type="number" step="0.1" inputmode="decimal"></label>
+                  <label><span>Y</span><input class="mi-input" id="emitter-y" type="number" step="0.1" inputmode="decimal"></label>
+                </div>
+                <div class="mi-row mi-row--actions mi-emitter-actions">
+                  <button id="btn-emitter-apply" class="mi-button" type="button">更新选中</button>
+                  <button id="btn-emitter-add" class="mi-button mi-button--primary" type="button">按坐标新增</button>
+                </div>
+                <details class="mi-note">
+                  <summary>发射器说明</summary>
+                  <p>发射器固定在平面坐标上，并随画布平移和缩放。发射按钮与连续发射会同时作用于全部发射器。</p>
+                </details>
+              </div>
+
+              <div class="mi-field">
+                <label class="mi-label">发射模式</label>
+                <div class="mi-segmented" id="emitter-mode" data-value="single">
+                  <button type="button" data-value="single">单粒子</button>
+                  <button type="button" data-value="beam">粒子束</button>
+                  <button type="button" data-value="fan">扇面</button>
+                  <button type="button" data-value="random">随机</button>
+                </div>
+              </div>
+
+              <div class="mi-field" id="field-emitter-common">
+                <label class="mi-label" for="emit-count">发射数量</label>
+                <input class="mi-slider" type="range" id="emit-count" min="1" max="200" step="1" value="1">
+              </div>
+              <div class="mi-field" id="field-fan">
+                <label class="mi-label" for="fan-spread">扇面张角</label>
+                <input class="mi-slider" type="range" id="fan-spread" min="0" max="360" step="1" value="60" data-unit="°">
+              </div>
+              <div class="mi-field" id="field-beam">
+                <label class="mi-label" for="beam-width">束流宽度</label>
+                <input class="mi-slider" type="range" id="beam-width" min="0" max="3" step="0.1" value="0.8" data-unit="单位">
+              </div>
+              <div class="mi-field" id="field-random-speed">
+                <label class="mi-label" for="speed-jitter">速率随机比例</label>
+                <input class="mi-slider" type="range" id="speed-jitter" min="0" max="100" step="1" value="0" data-unit="%">
+              </div>
+              <label class="mi-toggle-card">
+                <span class="mi-toggle-card__text">
+                  <b>连续发射</b>
+                  <small>按下方间隔从全部发射器持续发射</small>
+                </span>
+                <input id="opt-continuous-emit" type="checkbox">
+                <span class="switch-ui" aria-hidden="true"></span>
+              </label>
+              <div class="mi-field">
+                <label class="mi-label" for="emit-interval">连续发射间隔</label>
+                <input class="mi-slider" type="range" id="emit-interval" min="50" max="2000" step="50" value="500" data-unit="ms">
+                <p class="mi-hint">开启连续发射后，每隔该时间从全部发射器发射一次。</p>
+              </div>
+              <div class="mi-field">
+                <label class="mi-label" for="drag-gain">拖拽发射速度系数</label>
+                <input class="mi-slider" type="range" id="drag-gain" min="0.2" max="5" step="0.1" value="1" data-unit="1/单位">
+                <p class="mi-hint">按下位置为起点，拖动方向为初速度方向，速率 = 拖动距离 × 系数。</p>
+              </div>
+
+              <div class="mi-card-divider"></div>
+              <button id="btn-emit" class="mi-button mi-button--primary mi-button--full" type="button">发射粒子</button>
+            </div>
+          </section>
+
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>粒子属性</h2>
+              <span class="mi-card__meta">q · m · v</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-field">
+                <label class="mi-label" for="charge">带电荷量 q</label>
+                <input class="mi-slider" type="range" id="charge" min="-5" max="5" step="0.1" value="1" data-unit="C">
+                <p class="mi-hint">负值表示负电荷，洛伦兹力方向随电荷符号反转。</p>
+              </div>
+              <div class="mi-field">
+                <label class="mi-label" for="mass">质量 m</label>
+                <input class="mi-slider" type="range" id="mass" min="0.1" max="10" step="0.1" value="1" data-unit="kg">
+              </div>
+
+              <label class="mi-toggle-card">
+                <span class="mi-toggle-card__text">
+                  <b>计入重力</b>
+                  <small>g = 9.80665 m/s²，竖直向下</small>
+                </span>
+                <input id="opt-gravity" type="checkbox">
+                <span class="switch-ui" aria-hidden="true"></span>
+              </label>
+
+              <div class="mi-field">
+                <label class="mi-label" for="speed">速率 v</label>
+                <input class="mi-slider" type="range" id="speed" min="0.5" max="10" step="0.1" value="2" data-unit="单位/s">
+              </div>
+              <div class="mi-field">
+                <label class="mi-label" for="angle">速度方向</label>
+                <div class="angle-control">
+                  <div class="angle-control__slider">
+                    <input class="mi-slider" type="range" id="angle" min="-180" max="180" step="1" value="0" data-unit="°">
+                  </div>
+                  <div class="angle-dial" id="angle-dial" aria-hidden="true">
+                    <svg viewBox="0 0 80 80" width="58" height="58">
+                      <circle cx="40" cy="40" r="34" fill="none" stroke="var(--mi-outline)" stroke-width="1.5"/>
+                      <line x1="40" y1="40" x2="74" y2="40" stroke="var(--mi-outline)" stroke-width="1" stroke-dasharray="2 3"/>
+                      <g id="angle-dial-needle">
+                        <line x1="40" y1="40" x2="74" y2="40" stroke="var(--mi-accent)" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="72" cy="40" r="3" fill="var(--mi-accent)"/>
+                      </g>
+                      <circle cx="40" cy="40" r="3" fill="var(--mi-text-secondary)"/>
+                    </svg>
+                  </div>
+                </div>
+              </div>
+              <div class="mi-field">
+                <label class="mi-label" for="particle-color">粒子颜色</label>
+                <div class="mi-color-row">
+                  <input type="color" id="particle-color" value="#ff5a5f" aria-label="粒子颜色">
+                  <span class="mi-value" id="particle-color-val">#ff5a5f</span>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== Tab: fields ========== -->
+        <section class="panel-pane" id="pane-fields" role="tabpanel" aria-labelledby="tab-fields" tabindex="0" hidden>
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>场与区域</h2>
+              <span class="mi-card__meta">曲线划分</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-subsection">
+                <div class="mi-subhead">
+                  <h3>曲线</h3>
+                  <span class="mi-inline-hint">每条曲线划分两侧区域</span>
+                </div>
+                <div class="mi-field">
+                  <label class="mi-label" for="curve-input">表达式或几何命令</label>
+                  <div class="mi-input-row">
+                    <input class="mi-input" id="curve-input" type="text" placeholder="x^2+y^2=1" autocomplete="off" spellcheck="false">
+                    <button id="btn-add-curve" class="mi-button mi-button--primary" type="button">添加</button>
+                  </div>
+                  <details class="mi-note">
+                    <summary>支持的表达式写法</summary>
+                    <p>支持 y=f(x)、F(x,y)=0、x=g(y)，以及 Circle((h,k), r)、Line((x1,y1),(x2,y2))。滑动条变量可直接写入，如 y = a sin(x) + b。</p>
+                  </details>
+                </div>
+
+                <div class="mi-field">
+                  <label class="mi-label">快速添加</label>
+                  <div class="mi-chip-row">
+                    <button type="button" class="mi-chip" data-curve="x^2+y^2=1">x²+y²=1</button>
+                    <button type="button" class="mi-chip" data-curve="y=x">y=x</button>
+                    <button type="button" class="mi-chip" data-curve="y=0.3x^2-2">抛物线</button>
+                    <button type="button" class="mi-chip" data-curve="y=sin(x)">正弦</button>
+                    <button type="button" class="mi-chip" data-curve="Circle((0,0),2)">Circle((0,0),2)</button>
+                    <button type="button" class="mi-chip" data-curve="Line((-3,1),(2,4))">Line(两点)</button>
+                  </div>
+                </div>
+
+                <div class="mi-row mi-row--actions">
+                  <button id="btn-preset" class="mi-button" type="button">示例：四分平面</button>
+                  <button id="btn-clear-curves" class="mi-button" type="button">清空曲线</button>
+                </div>
+                <div class="mi-field-list mi-scroll-list" id="curve-list"></div>
+              </div>
+
+              <div class="mi-card-divider"></div>
+
+              <div class="mi-subsection">
+                <div class="mi-subhead">
+                  <h3>区域磁场与电场</h3>
+                  <span class="mi-value" id="region-count">1 个区域</span>
+                </div>
+                <div class="mi-region-list" id="region-list"></div>
+                <details class="mi-note">
+                  <summary>区域场说明</summary>
+                  <p>每条曲线把平面分成两侧，所有曲线共同划分区域。每个区域可设置 B 并叠加平面电场 E=(Eₓ, E_y)。展开高级项后，B、E 可随模拟时间 t 或坐标 x、y 变化；B 正值垂直纸面向外，负值向里，电场以绿色箭头显示。</p>
+                </details>
+              </div>
+            </div>
+          </section>
+
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>几何与定点</h2>
+              <span class="mi-card__meta">精确坐标</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-field">
+                <div class="mi-field-head">
+                  <label class="mi-label">新增定点</label>
+                  <span class="mi-inline-hint">不可拖动</span>
+                </div>
+                <div class="mi-fixed-point-row">
+                  <label class="mi-fixed-point-coord">
+                    <span>X</span>
+                    <input class="mi-input" id="fixed-point-x" type="text" placeholder="如 1.5" autocomplete="off" spellcheck="false">
+                  </label>
+                  <label class="mi-fixed-point-coord">
+                    <span>Y</span>
+                    <input class="mi-input" id="fixed-point-y" type="text" placeholder="如 -2" autocomplete="off" spellcheck="false">
+                  </label>
+                  <button id="btn-add-fixed-point" class="mi-button mi-button--primary" type="button">添加</button>
+                </div>
+                <p class="mi-hint">坐标为常数表达式，支持 pi、sqrt(2) 与滑动条变量；定点会列入几何对象，可用于线段、圆等作图。</p>
+              </div>
+
+              <div class="mi-card-divider"></div>
+
+              <div class="mi-subsection">
+                <div class="mi-subhead">
+                  <h3>几何对象</h3>
+                  <span class="mi-inline-hint">点击可选中</span>
+                </div>
+                <div class="mi-field-list mi-scroll-list" id="object-list"></div>
+                <button id="btn-clear-objects" class="mi-button mi-button--full" type="button">清空对象</button>
+                <details class="mi-note">
+                  <summary>作图工具说明</summary>
+                  <p>工具栏按 GeoGebra 的方式分组：基本工具、度量、点、作图、直线、多边形、圆、圆锥曲线、变换。作图时点击已有对象可复用；直线、圆、多边形、扇形、半圆与圆锥曲线参与划分平面。</p>
+                </details>
+              </div>
+            </div>
+          </section>
+
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>参数滑动条</h2>
+              <span class="mi-card__meta">变量</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-field-list mi-scroll-list" id="slider-list"></div>
+              <button id="btn-add-slider" class="mi-button mi-button--full" type="button">新建滑动条</button>
+              <p class="mi-hint">滑动条创建数值变量，拖动时所有引用它的曲线立即重算。也可用工具栏「基本工具」中的滑动条按钮创建。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== Tab: view ========== -->
+        <section class="panel-pane" id="pane-view" role="tabpanel" aria-labelledby="tab-view" tabindex="0" hidden>
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>视图与时间</h2>
+              <span class="mi-card__meta">显示</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-subsection">
+                <div class="mi-subhead">
+                  <h3>平面视图</h3>
+                  <span class="mi-inline-hint">滚轮缩放 · Alt 拖动</span>
+                </div>
+                <div class="mi-field">
+                  <label class="mi-label" for="zoom">缩放</label>
+                  <input class="mi-slider" type="range" id="zoom" min="5" max="400" step="1" value="50" data-unit="px/单位">
+                </div>
+                <div class="mi-field">
+                  <label class="mi-label">显示图层</label>
+                  <div class="mi-check-group">
+                    <label class="mi-check"><input type="checkbox" id="opt-axes" checked><span>坐标轴</span></label>
+                    <label class="mi-check"><input type="checkbox" id="opt-grid" checked><span>网格</span></label>
+                    <label class="mi-check"><input type="checkbox" id="opt-region-fill" checked><span>区域着色</span></label>
+                    <label class="mi-check"><input type="checkbox" id="opt-field-lines" checked><span>磁场符号</span></label>
+                    <label class="mi-check"><input type="checkbox" id="opt-electric" checked><span>电场矢量</span></label>
+                    <label class="mi-check"><input type="checkbox" id="opt-trails" checked><span>运动轨迹</span></label>
+                    <label class="mi-check"><input type="checkbox" id="opt-velocity" checked><span>速度矢量</span></label>
+                  </div>
+                </div>
+                <button id="btn-view-reset" class="mi-button mi-button--full" type="button">重置视图</button>
+              </div>
+
+              <div class="mi-card-divider"></div>
+
+              <div class="mi-subsection">
+                <div class="mi-subhead">
+                  <h3>模拟节奏</h3>
+                  <span class="mi-inline-hint">时间与轨迹长度</span>
+                </div>
+                <div class="mi-field">
+                  <label class="mi-label" for="speed-scale">时间倍率</label>
+                  <input class="mi-slider" type="range" id="speed-scale" min="0.1" max="4" step="0.05" value="1">
+                  <p class="mi-hint">只改变模拟时间推进速度，不改变物理公式。</p>
+                </div>
+                <div class="mi-field">
+                  <label class="mi-label" for="trail-length">轨迹长度</label>
+                  <input class="mi-slider" type="range" id="trail-length" min="20" max="800" step="10" value="220">
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="mi-card">
+            <header class="mi-card__header" data-collapse-toggle aria-expanded="true">
+              <h2>模拟存档</h2>
+              <span class="mi-card__meta">保存 · 迁移</span>
+              <svg class="mi-chevron" viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </header>
+            <div class="section-body">
+              <div class="mi-subsection">
+                <div class="mi-field">
+                  <label class="mi-label">浏览器存档</label>
+                  <div class="mi-row mi-row--actions">
+                    <button id="btn-save-local" class="mi-button mi-button--primary" type="button" title="把当前模拟保存到浏览器本地存储">保存</button>
+                    <button id="btn-load-local" class="mi-button" type="button" title="读取浏览器中保存的上一次模拟">读取</button>
+                  </div>
+                  <p class="mi-hint" id="save-info">浏览器存档：无</p>
+                </div>
+                <div class="mi-field">
+                  <label class="mi-label">存档文件</label>
+                  <div class="mi-row mi-row--actions">
+                    <button id="btn-export-save" class="mi-button" type="button" title="将当前模拟导出为 JSON 文件">导出文件</button>
+                    <button id="btn-import-save" class="mi-button" type="button" title="从 JSON 存档文件导入模拟">导入文件</button>
+                  </div>
+                  <input id="import-file" type="file" accept=".json,application/json" hidden>
+                  <p class="mi-hint">导出为 JSON 文件，便于备份或迁移到其他浏览器；导入会整体替换当前模拟，并恢复计时、场函数、曲线、几何对象、滑动条、粒子、发射器与视图。</p>
+                </div>
+              </div>
+            </div>
+          </section>
+        </section>
+      </div>
+    </aside>
+
+    <!-- ---------- Center stage ---------- -->
+    <section class="panel panel--stage" aria-label="模拟画布">
+      <div class="stage-console">
+        <div class="transport">
+          <button id="btn-play" class="stage-play" type="button">暂停</button>
+          <button id="btn-step" class="stage-action" type="button">单步</button>
+          <button id="btn-clear" class="stage-action" type="button">清屏</button>
+          <span class="state-pill" id="stage-status">运行中</span>
+        </div>
+
+        <div class="timer-console" aria-label="模拟计时器">
+          <div class="timer-clock">
+            <span class="timer-clock__label">模拟时间</span>
+            <span class="timer-clock__value" id="stat-time">0.000 s</span>
+          </div>
+          <button id="btn-reset-time" class="timer-reset" type="button" title="只把模拟时间 t 置为 0">归零</button>
+          <div class="timer-auto">
+            <label class="switch-inline">
+              <input id="opt-auto-reset" type="checkbox">
+              <span class="switch-ui" aria-hidden="true"></span>
+              <span>自动归零</span>
+            </label>
+            <label class="timer-interval">
+              <input class="mi-input" id="auto-reset-time" type="number" min="0.5" max="3600" step="0.5" value="10" inputmode="decimal" aria-label="自动归零秒数">
+              <span>s</span>
+            </label>
+            <span class="timer-status" id="auto-reset-status">自动归零：关闭</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="stage-tool-row">
+        <span class="tool-row__label">作图工具</span>
+        <div class="tool-palette" id="tool-palette" role="toolbar" aria-label="绘图工具"></div>
+      </div>
+
+      <div class="stage-canvas-wrap" id="stage-canvas-wrap">
+        <canvas id="plot-canvas" class="plot-canvas" aria-hidden="true"></canvas>
+        <svg id="stage" viewBox="0 0 1000 700" preserveAspectRatio="xMidYMid meet" role="img" aria-label="带电粒子运动模拟画布">
+          <defs>
+            <marker id="arrow-velocity" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--mi-accent)"/>
+            </marker>
+            <marker id="arrow-axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--mi-axis)"/>
+            </marker>
+          </defs>
+          <g id="layer-axes"></g>
+          <g id="layer-overlay"></g>
+        </svg>
+        <canvas id="object-canvas" class="object-canvas" aria-hidden="true"></canvas>
+        <canvas id="particle-canvas" class="particle-canvas" aria-hidden="true"></canvas>
+
+        <div class="stage-overlay">
+          <div class="stage-metrics">
+            <span class="stage-chip"><span class="stage-chip__key">工具</span><b id="tool-name">粒子</b></span>
+            <span class="stage-chip"><span class="stage-chip__key">粒子</span><b id="stat-particles">0</b></span>
+            <span class="stage-chip"><span class="stage-chip__key">区域</span><b id="stat-regions">0</b></span>
+            <span class="stage-chip stage-chip--wide"><span class="stage-chip__key">光标</span><b id="stat-cursor">—</b></span>
+            <span class="stage-chip"><span class="stage-chip__key">FPS</span><b id="stat-fps">0</b></span>
+          </div>
+        </div>
+        <div class="stage-hint" id="stage-hint">点击发射 · 拖拽松开按距离发射 · 右键移动发射器 · 滚轮缩放 · Alt+拖动平移</div>
+      </div>
+    </section>
+
+    <!-- ---------- Right info panel ---------- -->
+    <aside class="panel panel--right" id="right-panel" aria-label="信息与说明" data-panel-tabs>
+      <div class="panel-drawer-head">
+        <span>信息与说明</span>
+        <button id="btn-close-right-drawer" class="mi-icon-btn" type="button" aria-label="关闭信息栏">
+          <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="panel-nav">
+        <div class="panel-nav__tabs" role="tablist" aria-label="信息分类">
+          <button class="panel-tab is-active" id="tab-data" type="button" role="tab"
+                  data-tab="data" aria-controls="pane-data" aria-selected="true">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M4 18V6M4 18h16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <path d="M7 14l3-4 3 2 4-6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>数据</span>
+          </button>
+          <button class="panel-tab" id="tab-theory" type="button" role="tab"
+                  data-tab="theory" aria-controls="pane-theory" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M5 6h14M8 6c-2.8 4.4-2.8 7.6 0 12M16 6c2.8 4.4 2.8 7.6 0 12M5 18h14" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <span>原理</span>
+          </button>
+          <button class="panel-tab" id="tab-guide" type="button" role="tab"
+                  data-tab="guide" aria-controls="pane-guide" aria-selected="false" tabindex="-1">
+            <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true">
+              <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21.5zM4 5.5V21.5M8 7h8M8 11h6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <span>指南</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="panel-scroll">
+        <!-- ========== Right tab: data ========== -->
+        <section class="panel-pane is-active" id="pane-data" role="tabpanel" aria-labelledby="tab-data" tabindex="0">
+          <section class="mi-card">
+            <header class="mi-card__header">
+              <h2>选中粒子</h2>
+              <span class="mi-card__meta">实时读数</span>
+            </header>
+            <div class="section-body">
+              <dl class="mi-info" id="particle-info">
+                <div><dt>状态</dt><dd id="info-status">未选中</dd></div>
+                <div><dt>位置 (x, y)</dt><dd id="info-pos">—</dd></div>
+                <div><dt>速度 (vx, vy)</dt><dd id="info-vel">—</dd></div>
+                <div><dt>速率</dt><dd id="info-speed">—</dd></div>
+                <div><dt>所在区域</dt><dd id="info-region">—</dd></div>
+                <div><dt>磁感应强度 B</dt><dd id="info-b">—</dd></div>
+                <div><dt>电场 (Eₓ, E_y)</dt><dd id="info-e">—</dd></div>
+                <div><dt>重力</dt><dd id="info-gravity">不计</dd></div>
+                <div><dt>回旋半径</dt><dd id="info-radius">—</dd></div>
+              </dl>
+              <button id="btn-remove-particle" class="mi-button mi-button--full mi-button--danger" type="button">移除选中粒子</button>
+              <p class="mi-hint">点击画布中的粒子即可查看实时运动数据。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== Right tab: theory ========== -->
+        <section class="panel-pane" id="pane-theory" role="tabpanel" aria-labelledby="tab-theory" tabindex="0" hidden>
+          <section class="mi-card">
+            <header class="mi-card__header">
+              <h2>物理原理</h2>
+              <span class="mi-card__meta">受力与轨迹</span>
+            </header>
+            <div class="section-body">
+              <p class="mi-text">带电粒子同时受电场力和洛伦兹力，开启重力时再叠加重力：</p>
+              <div class="mi-formula">F = q(E + v × B) + m g</div>
+              <p class="mi-text">对应加速度为（E 在平面内，B 垂直纸面，重力向下）：</p>
+              <div class="mi-formula">a = qE/m + (qB/m)(v_y, −v_x) + (0, −g)</div>
+              <p class="mi-text">当速度垂直于 B 且不计 E 和重力时，粒子做匀速圆周运动：</p>
+              <div class="mi-formula">r = m v / (|q| B)</div>
+              <div class="mi-formula">T = 2 π m / (|q| B)</div>
+              <p class="mi-text mi-hint">平面取 x 向右、y 向上；B 为正表示磁场垂直纸面向外，负值向里；E=(Eₓ, E_y) 位于纸面内。计算全程使用 JavaScript 双精度浮点数，常数 π、e 取 Math.PI、Math.E 的完整精度，重力加速度取标准值 g = 9.80665 m/s²。恒定磁场与恒定加速度用闭式解析解精确推进（匀速圆周、漂移与抛物线无离散误差）；随 t、x、y 变化的表达式场采用四阶无对易子 Magnus 步（两个高斯节点），含时场按不超过 2 ms 细分，分段函数在跳变时刻精确切开。</p>
+            </div>
+          </section>
+        </section>
+
+        <!-- ========== Right tab: guide ========== -->
+        <section class="panel-pane" id="pane-guide" role="tabpanel" aria-labelledby="tab-guide" tabindex="0" hidden>
+          <section class="mi-card">
+            <header class="mi-card__header">
+              <h2>操作指南</h2>
+              <span class="mi-card__meta">按主题查看</span>
+            </header>
+            <div class="section-body guide-body">
+              <details class="guide-group" open>
+                <summary>画布与作图</summary>
+                <ul class="mi-list">
+                  <li>工具栏按 GeoGebra 方式分组：粒子、移动、删除为直接按钮，其余分组点击后弹出完整工具菜单，涵盖点、度量、作图、直线、多边形、圆、圆锥曲线与六种变换。</li>
+                  <li>「移动」工具可拖动自由点、曲线上的点、复数点、定长线段端点和刚体多边形；点击对象可选中，按 Delete 删除；拖动空白处平移平面。</li>
+                  <li>定角、旋转、位似、正多边形、定长线段和定半径圆会在需要时弹出数值对话框；Enter 确认，Esc 取消。</li>
+                  <li>作图时点击已有对象可复用；点击曲线可在曲线上取点；Esc 取消当前步骤或关闭工具菜单，Enter 完成折线、点列、拟合直线或闭合多边形。</li>
+                  <li>滚轮围绕光标缩放；按住 Alt 拖动平移平面。空格键在任意焦点下切换运行 / 暂停，方向键微调发射角度。</li>
+                </ul>
+              </details>
+
+              <details class="guide-group">
+                <summary>场与几何</summary>
+                <ul class="mi-list">
+                  <li>在「场与几何」中输入曲线，平面会被曲线划分为若干区域；工具画出的直线、圆、多边形、扇形、半圆和圆锥曲线同样参与划分。</li>
+                  <li>「几何与定点」中的定点可按精确坐标放置，坐标支持 pi、sqrt(2) 和滑动条变量；定点会列入几何对象并可用于作图，但移动工具不能拖动它。</li>
+                  <li>参数滑动条可创建数值变量并在函数表达式中直接引用；拖动滑动条会立即重算相关曲线。</li>
+                  <li>每个区域可单独设置磁感应强度 B，并展开「电场与动态场函数」叠加 Eₓ、E_y；绿色箭头表示电场方向，箭头长度随场强增大。</li>
+                  <li>场函数支持变量 t（模拟时间）、x、y 与常用数学函数，如 sin(t)、1.5x。分段写法 0-1:1;1-2:-1;... 中，末尾省略号表示周期重复，未覆盖时间为 0；B 函数启用后覆盖上方滑块常量。</li>
+                  <li>滑块旁的输入框可直接键入数值或表达式（如 pi、sqrt(2)、2*pi/3），右侧按钮可改范围与步长。</li>
+                </ul>
+              </details>
+
+              <details class="guide-group">
+                <summary>粒子与计时</summary>
+                <ul class="mi-list">
+                  <li>「粒子」工具下点击画布可发射一个粒子；按住左键拖动后松开，会从按下位置沿拖动方向发射，速率与拖动距离成正比，比例系数可在发射器中设置。</li>
+                  <li>发射器支持多个：在列表中选中、输入坐标新增或更新；右键画布可移动选中的发射器。发射器固定在平面坐标上，随画布平移和缩放一起移动。</li>
+                  <li>粒子属性中可开关「计入重力」，重力加速度取标准值 g = 9.80665 m/s² 竖直向下；电场和重力都会改变速率，纯磁场中的速率保持不变。</li>
+                  <li>画布上方的「归零」只把模拟时间 t 置为 0，不清除粒子、轨迹或场设置；勾选「自动归零」并填写秒数后，计时器会按模拟时间周期归零，适合重复动态场的循环。</li>
+                </ul>
+              </details>
+
+              <details class="guide-group">
+                <summary>GeoGebra 与工作区</summary>
+                <ul class="mi-list">
+                  <li>顶部「GeoGebra」按钮打开内嵌的图形计算器；在其中输入的函数、直线、圆锥曲线会自动同步为实验室曲线。</li>
+                  <li>「发送到 GeoGebra」把实验室里自己添加的曲线写入 GeoGebra；在实验室中删除曲线不会删除 GeoGebra 中的对象。</li>
+                  <li>顶栏「信息」按钮可折叠或展开右侧信息栏；右侧标签页分别显示选中粒子数据、物理原理和本指南。</li>
+                  <li>左侧「视图」标签页底部的「模拟存档」可把当前模拟保存到浏览器并读取，也可导出 / 导入 JSON 文件；导入会整体替换当前设置、场、几何对象、滑动条、粒子、发射器与视图。</li>
+                </ul>
+              </details>
+            </div>
+          </section>
+        </section>
+      </div>
+    </aside>
+
+  </main>
+
+  <button class="panel-scrim" id="right-panel-scrim" type="button" aria-label="关闭信息栏" hidden></button>
+
+  <!-- ============ GeoGebra panel ============ -->
+  <section class="ggb-panel" id="ggb-panel" hidden aria-label="GeoGebra 图形计算器">
+    <header class="ggb-panel__head" id="ggb-panel-head">
+      <span class="ggb-panel__title">GeoGebra 图形计算器</span>
+      <span class="ggb-panel__spacer"></span>
+      <label class="mi-check"><input type="checkbox" id="ggb-auto" checked><span>自动同步</span></label>
+      <button id="ggb-import" class="mi-button mi-button--primary" type="button">同步到实验室</button>
+      <button id="ggb-export" class="mi-button" type="button">发送到 GeoGebra</button>
+      <button id="ggb-close" class="mi-icon-btn" type="button" aria-label="关闭 GeoGebra">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+      </button>
+    </header>
+    <p class="ggb-panel__status" id="ggb-status">正在加载 GeoGebra…</p>
+    <div class="ggb-panel__body">
+      <div class="ggb-host" id="ggb-host"></div>
+    </div>
+    <div class="ggb-panel__resize" id="ggb-resize" aria-hidden="true"></div>
+  </section>
+
+  <div class="mi-toast-root" data-toast-root aria-live="polite"></div>
+
+  <!-- Modules in dependency order -->
+  <script src="js/miuix.js"></script>
+  <script src="js/expr.js"></script>
+  <script src="js/slider.js"></script>
+  <script src="js/viewport.js"></script>
+  <script src="js/geometry.js"></script>
+  <script src="js/construct.js"></script>
+  <script src="js/field.js"></script>
+  <script src="js/particle.js"></script>
+  <script src="js/emitter.js"></script>
+  <script src="js/renderer.js"></script>
+  <script src="js/geogebra.js"></script>
+  <script src="js/persistence.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
