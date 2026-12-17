@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark"><head><meta charset="utf-8">
+<title>公式渲染测试</title><link rel="stylesheet" href="../assets/style.css">
+<style>body{padding:24px;font-size:17px}.t{margin:14px 0;padding:10px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px}
+.k{font-size:11px;color:var(--dim);letter-spacing:1px}</style></head>
+<body><h2>公式渲染自检</h2><div id="out"></div>
+<script src="../assets/tex.js"></script>
+<script>
+var cases = [
+ ["集合", "并集：$A\\cup B=\\{x\\mid x\\in A \\text{ 或 } x\\in B\\}$，补集 $\\complement_U A=\\{x\\mid x\\in U \\text{ 且 } x\\notin A\\}$"],
+ ["分式", "$\\dfrac{a}{b}+\\dfrac{\\sqrt{2}}{2}$，$\\frac{x+1}{x-1}$"],
+ ["根式", "$\\sqrt{ab}\\le\\dfrac{a+b}{2}\\le\\sqrt{\\dfrac{a^{2}+b^{2}}{2}}$，$\\sqrt[3]{x}$"],
+ ["希腊", "$\\alpha,\\beta,\\gamma,\\theta,\\pi,\\varphi,\\omega,\\Omega,\\Delta$"],
+ ["关系", "$a\\le b$，$a\\ge b$，$a\\neq b$，$a\\approx b$，$a\\equiv b$，$\\perp$，$\\parallel$"],
+ ["向量", "$\\vec{a}\\cdot\\vec{b}=|\\vec{a}||\\vec{b}|\\cos\\theta$，$\\overrightarrow{AB}$"],
+ ["分段", "$$f(x)=\\begin{cases}x^{2}, & x\\ge 0\\\\ -x, & x<0\\end{cases}$$"],
+ ["方程组", "$$\\begin{cases}x+y=3\\\\ x-y=1\\end{cases}$$"],
+ ["多行", "$$\\begin{aligned}a^{2}+b^{2}&=c^{2}\\\\ \\sin^{2}\\alpha+\\cos^{2}\\alpha&=1\\end{aligned}$$"],
+ ["矩阵", "$$\\begin{pmatrix}a & b\\\\ c & d\\end{pmatrix}$$"],
+ ["组合", "$\\binom{n}{k}=\\dfrac{n!}{k!(n-k)!}$"],
+ ["求和", "$\\sum_{i=1}^{n}i=\\dfrac{n(n+1)}{2}$，$\\lim_{x\\to 0}\\dfrac{\\sin x}{x}=1$"],
+ ["导数", "$f'(x)=\\lim_{\\Delta x\\to 0}\\dfrac{f(x+\\Delta x)-f(x)}{\\Delta x}$"],
+ ["三角", "$\\sin(\\alpha\\pm\\beta)=\\sin\\alpha\\cos\\beta\\pm\\cos\\alpha\\sin\\beta$"],
+ ["绝对值", "$|x-a|+|y-b|$，$\\left|\\dfrac{a}{b}\\right|$"],
+ ["三角形", "$S_{\\triangle ABC}=\\dfrac{1}{2}ab\\sin C$，$\\text{Rt}\\triangle$"],
+ ["数列", "$a_{n}=a_{1}+(n-1)d$，$S_{n}=\\dfrac{n(a_{1}+a_{n})}{2}$"],
+ ["概率", "$P(A\\cup B)=P(A)+P(B)-P(A\\cap B)$，$C_{n}^{k}$"],
+ ["椭圆", "$\\dfrac{x^{2}}{a^{2}}+\\dfrac{y^{2}}{b^{2}}=1$，$e=\\dfrac{c}{a}$"],
+ ["复数", "$z=a+bi$，$\\overline{z}=a-bi$，$|z|=\\sqrt{a^{2}+b^{2}}$"]
+];
+var out = document.getElementById('out');
+cases.forEach(function(c){
+  var d = document.createElement('div'); d.className = 't';
+  d.innerHTML = '<div class="k">' + c[0] + '</div>' + TeX.renderText(c[1]);
+  out.appendChild(d);
+});
+</script></body></html>
