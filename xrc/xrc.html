@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="description" content="xrc · 墟壤回响 — 碰撞箱风格地下城动作网页游戏">
+  <title>xrc</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/screens.css">
+</head>
+<body>
+<div id="app">
+  <div id="viewport">
+    <div id="stage">
+      <canvas id="game" width="1280" height="720" aria-label="xrc 游戏画面"></canvas>
+
+      <!-- ================= HUD ================= -->
+      <div id="hud" class="layer hidden">
+        <div class="hud-tl">
+          <div class="vitals" id="hud-vitals"></div>
+          <div class="res-row">
+            <span class="ico-slot res-ico" data-icon="res"></span>
+            <div class="res-bar">
+              <div class="res-fill" id="hud-res-fill"></div>
+              <i class="res-mark m33"></i>
+              <i class="res-mark m40"></i>
+            </div>
+            <span class="res-val" id="hud-res-val">0</span>
+          </div>
+          <div class="cores" id="hud-cores"></div>
+        </div>
+
+        <div class="hud-tr">
+          <div class="chip"><span class="ico-slot" data-icon="shard"></span><b id="hud-shards-val">0</b><em>碎片</em></div>
+          <div class="chip"><span class="ico-slot" data-icon="note"></span><b id="hud-notes-val">0/12</b><em>残页</em></div>
+        </div>
+        <div id="hud-fps" class="hud-fps hidden"></div>
+
+        <div class="hud-bl" id="hud-abils"></div>
+
+        <div class="hud-tc">
+          <div id="boss-bar" class="boss-bar hidden">
+            <div class="boss-head">
+              <span class="ico-slot" data-icon="spark"></span>
+              <span id="boss-name"></span>
+              <span id="boss-phase"></span>
+            </div>
+            <div class="boss-track">
+              <div class="boss-fill" id="boss-fill"></div>
+              <i class="notch n1"></i>
+              <i class="notch n2"></i>
+            </div>
+          </div>
+          <div id="area-banner" class="area-banner">
+            <div class="area-name" id="area-name"></div>
+            <div class="area-sub" id="area-sub"></div>
+          </div>
+        </div>
+
+        <div id="toasts" class="toasts"></div>
+
+        <div id="unlock-banner" class="unlock-banner hidden">
+          <div class="unlock-ico" id="unlock-ico"></div>
+          <div class="unlock-text">
+            <div class="unlock-kicker" id="unlock-kicker">获得能力</div>
+            <div class="unlock-title" id="unlock-title"></div>
+            <div class="unlock-desc" id="unlock-desc"></div>
+          </div>
+        </div>
+
+        <div id="prompt" class="prompt hidden">
+          <span class="keycap" id="prompt-key">F</span>
+          <span id="prompt-text"></span>
+        </div>
+
+        <div id="dialog" class="dialog hidden">
+          <div class="dialog-portrait" id="dialog-portrait">
+            <span class="ico-slot" id="dialog-ico"></span>
+          </div>
+          <div class="dialog-body">
+            <div class="dialog-name" id="dialog-name"></div>
+            <div class="dialog-text" id="dialog-text"></div>
+            <div class="dialog-foot">
+              <span id="dialog-hint">F / 空格 继续 · Esc 跳过</span>
+              <span id="dialog-count"></span>
+            </div>
+          </div>
+        </div>
+
+        <div id="hurt-flash" class="hurt-flash"></div>
+      </div>
+
+      <!-- ================= TITLE ================= -->
+      <div id="screen-title" class="screen title-screen">
+        <div class="title-logo">
+          <div class="title-emblem ico-slot" data-icon="emblem"></div>
+          <div class="title-text">
+            <h1>XRC</h1>
+            <div class="title-sub">墟壤回响</div>
+            <div class="title-tag">碰撞箱 · 地下王国 · 拾音者</div>
+          </div>
+        </div>
+
+        <div class="title-menu">
+          <button id="btn-continue" class="btn btn-primary" type="button">
+            <span class="ico-slot" data-icon="arrow"></span>
+            <span class="btn-label"><b>继续旅程</b><small id="continue-meta">读取余烬碑记录</small></span>
+          </button>
+          <button id="btn-new" class="btn" type="button">
+            <span class="ico-slot" data-icon="spark"></span>
+            <span class="btn-label"><b>新的旅程</b><small>从余烬站醒来</small></span>
+          </button>
+          <button id="btn-title-settings" class="btn" type="button">
+            <span class="ico-slot" data-icon="settings"></span>
+            <span class="btn-label"><b>设置</b><small>音量 · 画质 · 显示</small></span>
+          </button>
+          <button id="btn-title-controls" class="btn" type="button">
+            <span class="ico-slot" data-icon="controls"></span>
+            <span class="btn-label"><b>操作说明与键位</b><small>查看玩法 · 自定义按键</small></span>
+          </button>
+          <button id="btn-title-dlc" class="btn" type="button">
+            <span class="ico-slot" data-icon="dlc"></span>
+            <span class="btn-label"><b>扩展内容</b><small id="dlc-count">管理或导入玩家扩展内容</small></span>
+          </button>
+          <button id="btn-erase" class="btn btn-ghost" type="button">
+            <span class="ico-slot" data-icon="close"></span>
+            <span class="btn-label"><b>清除存档</b><small>删除本地记录</small></span>
+          </button>
+        </div>
+
+        <div class="title-side">
+          <div class="title-card">
+            <div class="card-title">拾音者手记</div>
+            <ul>
+              <li><span class="keycap" id="title-key-attack">J</span> 掷出鸣环，再按召回</li>
+              <li><span class="keycap" id="title-key-res">E</span> 长按回响治疗，轻按裂音</li>
+              <li><span class="keycap" id="title-key-interact">F</span> 交谈 · 休整 · 阅读</li>
+            </ul>
+            <div class="title-card-note">键位可在「操作说明与键位」中修改</div>
+          </div>
+          <div class="title-foot" id="title-foot">v1.1.0 · 本地离线 · 纯碰撞箱渲染</div>
+        </div>
+      </div>
+
+      <!-- ================= PAUSE ================= -->
+      <div id="screen-pause" class="screen modal-screen hidden">
+        <div class="panel pause-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="pause"></span>
+            <h2>暂停</h2>
+            <span class="panel-sub" id="pause-sub"></span>
+          </div>
+          <div class="pause-stats" id="pause-stats"></div>
+          <div class="pause-btns">
+            <button id="btn-resume" class="btn btn-primary" type="button">
+              <span class="ico-slot" data-icon="arrow"></span>
+              <span class="btn-label"><b>继续探索</b><small>回到墟壤</small></span>
+            </button>
+            <button id="btn-pause-map" class="btn" type="button">
+              <span class="ico-slot" data-icon="map"></span>
+              <span class="btn-label"><b>墟壤图志</b><small>查看区域与收集</small></span>
+            </button>
+            <button id="btn-pause-settings" class="btn" type="button">
+              <span class="ico-slot" data-icon="settings"></span>
+              <span class="btn-label"><b>设置</b><small>音量 · 画质 · 显示</small></span>
+            </button>
+            <button id="btn-pause-controls" class="btn" type="button">
+              <span class="ico-slot" data-icon="controls"></span>
+              <span class="btn-label"><b>操作说明与键位</b><small>查看玩法 · 自定义按键</small></span>
+            </button>
+            <button id="btn-pause-title" class="btn btn-ghost" type="button">
+              <span class="ico-slot" data-icon="home"></span>
+              <span class="btn-label"><b>返回标题</b><small>进度以余烬碑记录为准</small></span>
+            </button>
+          </div>
+          <div class="panel-hint" id="pause-hint">Esc / P 继续</div>
+        </div>
+      </div>
+
+      <!-- ================= MAP ================= -->
+      <div id="screen-map" class="screen modal-screen hidden">
+        <div class="panel map-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="map"></span>
+            <h2>墟壤图志</h2>
+            <span class="panel-sub" id="map-sub"></span>
+            <button id="btn-map-close" class="x-btn" type="button" aria-label="关闭">
+              <span class="ico-slot" data-icon="close"></span>
+            </button>
+          </div>
+          <div class="map-wrap">
+            <div class="map-board" id="map-board">
+              <svg id="map-lines" viewBox="0 0 900 430" preserveAspectRatio="none"></svg>
+              <div id="map-nodes"></div>
+            </div>
+            <aside class="map-side">
+              <div id="map-current" class="map-current"></div>
+              <div class="map-legend" id="map-legend"></div>
+              <div class="map-stats" id="map-stats"></div>
+              <div class="map-note" id="map-note"></div>
+            </aside>
+          </div>
+          <div class="panel-hint" id="map-hint">Tab / M / Esc 关闭</div>
+        </div>
+      </div>
+
+      <!-- ================= SHOP ================= -->
+      <div id="screen-shop" class="screen modal-screen hidden">
+        <div class="panel shop-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="shop"></span>
+            <h2>引音商的摊位</h2>
+            <span class="panel-sub" id="shop-sub">以拾得的碎片交换旧物</span>
+            <span class="shop-wallet"><span class="ico-slot" data-icon="shard"></span><b id="shop-wallet-val">0</b></span>
+          </div>
+          <div id="shop-list" class="shop-list"></div>
+          <div class="panel-hint" id="shop-hint">1 - 4 购买 · F / Esc 离开</div>
+        </div>
+      </div>
+
+      <!-- ================= SETTINGS ================= -->
+      <div id="screen-settings" class="screen modal-screen hidden">
+        <div class="panel settings-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="settings"></span>
+            <h2>设置</h2>
+            <button id="btn-settings-close" class="x-btn" type="button" aria-label="关闭">
+              <span class="ico-slot" data-icon="close"></span>
+            </button>
+          </div>
+          <div class="set-group">
+            <div class="set-title"><span class="ico-slot" data-icon="sound"></span>音量</div>
+            <div class="set-row">
+              <label for="set-master">总音量</label>
+              <input type="range" id="set-master" min="0" max="100" step="1" value="75">
+              <span class="set-val" id="set-master-val">75</span>
+            </div>
+            <div class="set-row">
+              <label for="set-music">音乐</label>
+              <input type="range" id="set-music" min="0" max="100" step="1" value="55">
+              <span class="set-val" id="set-music-val">55</span>
+            </div>
+            <div class="set-row">
+              <label for="set-sfx">音效</label>
+              <input type="range" id="set-sfx" min="0" max="100" step="1" value="75">
+              <span class="set-val" id="set-sfx-val">75</span>
+            </div>
+          </div>
+          <div class="set-group">
+            <div class="set-title"><span class="ico-slot" data-icon="chamber"></span>性能与画质</div>
+            <div class="set-row">
+              <label>画质档位</label>
+              <div class="seg" id="set-quality">
+                <button type="button" data-q="auto">自动</button>
+                <button type="button" data-q="low">流畅</button>
+                <button type="button" data-q="mid">均衡</button>
+                <button type="button" data-q="high">精细</button>
+              </div>
+            </div>
+            <div class="set-note" id="set-quality-note"></div>
+            <div class="set-row">
+              <label>显示选项</label>
+              <div class="toggles">
+                <button type="button" class="toggle" data-toggle="shake">画面震动</button>
+                <button type="button" class="toggle" data-toggle="labels">碰撞箱标签</button>
+                <button type="button" class="toggle" data-toggle="particles">粒子与视差</button>
+                <button type="button" class="toggle" data-toggle="flash">受伤闪屏</button>
+                <button type="button" class="toggle" data-toggle="fps">帧率显示</button>
+              </div>
+            </div>
+            <div class="set-row">
+              <label>窗口模式</label>
+              <div class="toggles">
+                <button type="button" class="btn-mini" id="btn-fullscreen"><span class="ico-slot" data-icon="fullscreen"></span>切换全屏</button>
+                <span class="set-inline">也可按 F11·Esc 退出全屏</span>
+              </div>
+            </div>
+            <div class="set-note">低性能电脑建议选择「自动」或「流畅」：自动降低渲染分辨率与地形缓存尺寸，并减少粒子、视差与背景网格。帧率持续偏低时「自动」会进一步降档；开启「帧率显示」可在右上角查看实时帧率与当前档位。</div>
+          </div>
+          <div class="panel-hint">修改立即生效并保存 · Esc 关闭</div>
+        </div>
+      </div>
+
+      <!-- ================= CONTROLS ================= -->
+      <div id="screen-controls" class="screen modal-screen hidden">
+        <div class="panel controls-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="controls"></span>
+            <h2>操作说明</h2>
+            <button id="btn-controls-close" class="x-btn" type="button" aria-label="关闭">
+              <span class="ico-slot" data-icon="close"></span>
+            </button>
+          </div>
+          <div class="controls-grid">
+            <div class="ctrl-col">
+              <div class="set-title">按键（点击「改键」后按下新按键）</div>
+              <div class="kb-list" id="keybind-list"></div>
+              <div class="kb-actions">
+                <button type="button" class="btn-mini" id="btn-keys-reset"><span class="ico-slot" data-icon="reload"></span>恢复默认键位</button>
+              </div>
+              <div class="set-note">鼠标左键固定为掷出 / 召回鸣环；Esc 始终可用于关闭界面、暂停或取消改键。输入框聚焦时按键不会触发游戏操作。</div>
+            </div>
+            <div class="ctrl-col" id="controls-tips"></div>
+          </div>
+          <div class="panel-hint" id="controls-hint">点击「改键」再按下新按键 · Esc 取消捕获 · 鼠标左键固定掷环 · Esc 始终可关闭界面</div>
+        </div>
+      </div>
+
+      <!-- ================= DLC ================= -->
+      <div id="screen-dlc" class="screen modal-screen hidden">
+        <div class="panel dlc-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="dlc"></span>
+            <h2>扩展内容</h2>
+            <span class="panel-sub">启动时读取 dlc/ 文件夹 · 本地管理与导入</span>
+            <button id="btn-dlc-close" class="x-btn" type="button" aria-label="关闭">
+              <span class="ico-slot" data-icon="close"></span>
+            </button>
+          </div>
+          <div class="dlc-body">
+            <div id="dlc-list" class="dlc-list"></div>
+            <div id="dlc-errors" class="dlc-errors hidden"></div>
+            <div id="dlc-import-msg" class="dlc-import-msg"></div>
+          </div>
+          <div class="dlc-foot">
+            <input type="file" id="dlc-file" accept=".js,text/javascript,application/javascript" multiple class="dlc-file">
+            <button id="btn-dlc-import" class="btn-mini" type="button"><span class="ico-slot" data-icon="upload"></span>导入 DLC 脚本</button>
+            <button id="btn-dlc-reload" class="btn-mini accent" type="button"><span class="ico-slot" data-icon="reload"></span>重载页面</button>
+            <span class="dlc-help">启用、停用、导入或移除后需重载页面生效 · 导入的脚本保存在浏览器本地 · 编写说明见 dlc/DLC编写指南.md · Esc 关闭</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= CONFIRM ================= -->
+      <div id="screen-confirm" class="screen modal-screen hidden">
+        <div class="panel confirm-panel">
+          <div class="panel-head">
+            <span class="ico-slot" data-icon="spark"></span>
+            <h2 id="confirm-title">确认</h2>
+          </div>
+          <div class="confirm-text" id="confirm-text"></div>
+          <div class="confirm-btns">
+            <button id="btn-confirm-yes" class="btn btn-primary" type="button"><span class="btn-label"><b id="confirm-yes-label">确认</b></span></button>
+            <button id="btn-confirm-no" class="btn" type="button"><span class="btn-label"><b>取消</b></span></button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= DEAD ================= -->
+      <div id="dead-overlay" class="screen overlay-screen hidden">
+        <div class="end-panel dead-panel">
+          <div class="end-ico ico-slot" data-icon="res"></div>
+          <h2>回响中断</h2>
+          <p class="end-sub" id="dead-info"></p>
+          <p class="end-timer" id="dead-timer"></p>
+          <div class="confirm-btns">
+            <button id="btn-respawn" class="btn btn-primary" type="button">
+              <span class="ico-slot" data-icon="retry"></span>
+              <span class="btn-label"><b>重新点亮</b></span>
+            </button>
+            <button id="btn-dead-title" class="btn btn-ghost" type="button">
+              <span class="ico-slot" data-icon="home"></span>
+              <span class="btn-label"><b>返回标题</b></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ================= ENDING ================= -->
+      <div id="ending-overlay" class="screen overlay-screen hidden">
+        <div class="end-panel ending-panel">
+          <div class="end-ico ico-slot" data-icon="emblem"></div>
+          <div class="end-kicker">终幕</div>
+          <h2>寂钟止息</h2>
+          <p class="end-sub" id="ending-sub"></p>
+          <div class="ending-stats" id="ending-stats"></div>
+          <div class="confirm-btns">
+            <button id="btn-ending-continue" class="btn btn-primary" type="button">
+              <span class="ico-slot" data-icon="arrow"></span>
+              <span class="btn-label"><b>继续探索</b></span>
+            </button>
+            <button id="btn-ending-title" class="btn btn-ghost" type="button">
+              <span class="ico-slot" data-icon="home"></span>
+              <span class="btn-label"><b>返回标题</b></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div id="fade" class="fade"></div>
+    </div>
+  </div>
+</div>
+<noscript><div class="noscript">xrc 需要启用 JavaScript 才能运行。</div></noscript>
+
+<script src="js/core.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/world-data.js"></script>
+<script src="js/world.js"></script>
+<script src="js/entities.js"></script>
+<script src="js/bosses.js"></script>
+<script src="js/render.js"></script>
+<script src="js/ui.js"></script>
+<script src="dlc/index.js"></script>
+<script src="js/dlc.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
